@@ -1,0 +1,6 @@
+redis[async]
+uvicorn[standard]
+fastapi
+aiofiles
+python-dotenv
+python-multipart

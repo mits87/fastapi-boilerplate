@@ -1,0 +1,40 @@
+services:
+  redis:
+    image: redis:latest
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  worker:
+    build: .
+    container_name: worker
+    volumes:
+      - ./src:/app/src
+      - /tmp:/tmp
+    working_dir: /app
+    env_file:
+      - .env
+    depends_on:
+      - redis
+    command: python -m src.worker
+
+  app:
+    build: .
+    container_name: app
+    volumes:
+      - ./src:/app/src
+      - /tmp:/tmp
+    working_dir: /app
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+      - worker
+    command: uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload
+
+volumes:
+  redis_data:
